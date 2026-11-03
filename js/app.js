@@ -1,0 +1,233 @@
+import { productos } from "./datos.js";
+
+function guardarlocal (clave,valor){
+   localStorage.setItem (clave,JSON.stringify(valor))
+
+}
+function traerlocal (clave){ 
+    let local = JSON.parse(localStorage.getItem (clave)) || []
+    return local
+}
+let carrito = [];
+let favoritos = [];
+const grillaProductos = document.querySelector (".contenedor-cards")
+favoritos = traerlocal ("favoritos")
+grillaProductos.innerHTML= productos.map(producto => 
+                `<article class="card" data-id="${producto.id}">
+                    <img src="${producto.imagen}" alt="${producto.nombre}">
+                    <h3>${producto.nombre}</h3>
+                    <p>${producto.descripcion}</p>
+                    <span class="precio">$${producto.precio.toLocaleString("es-AR")}</span>
+                    <button class="btn" id="btnComprar" data-id="${producto.id}">Comprar</button>
+                    <button class= "btnFavorito" data-id="${producto.id}"> ${favoritos.some((prod) => prod.id == producto.id)
+                    ? "♥ En favoritos"
+                    : "♡ Agregar a favoritos"}</button>
+                </article>`).join("")
+
+const grillaCarrito = document.querySelector (".productodCarrito")
+const seccionCarrito = document.querySelector (".carrito")
+const main = document.querySelector ( ".main")
+const Total = document.querySelector (".Total")
+const sumaCantidad = document.querySelector (".sumaCantidad")
+
+main.addEventListener("click", (e)=>{
+    const btnComprar = e.target.closest("#btnComprar")
+    const btnFavorito = e.target.closest (".btnFavorito")
+    if (btnComprar) {
+        const id = parseInt(btnComprar.dataset.id) 
+        const prodExiste = carrito.find((prod) => prod.id == id);
+
+        if (prodExiste) {
+            prodExiste.cantidad++;
+        } else {
+            const producto = productos.find((p) => p.id == id);
+            carrito.push({ ...producto, cantidad: 1 });
+            guardarlocal("carrito",carrito)
+        }
+        console.log(carrito)
+        notificar("Producto agregado al carrito 🛒")
+        mostrarCarrito()
+        Total.textContent = calcularTotal()
+        sumaCantidad.textContent = cantidadTotal()
+                
+    }else if (btnFavorito) {
+        const id = parseInt(btnFavorito.dataset.id) 
+        const prodExiste = favoritos.find((prod) => prod.id == id)
+        notificar ("Producto agregado en favorito")
+
+        if  (prodExiste){
+            favoritos = favoritos.filter((prod) => prod.id != id);
+            notificar("Producto eliminado de favoritos ♡ ");
+            btnFavorito.textContent = "♡ Agregar a favoritos";
+
+        } else {
+            const producto = productos.find((p) => p.id == id);
+            favoritos.push({ ...producto})  
+            notificar ("Producto agregado en favorito ♥ ")
+            btnFavorito.textContent = " ♥ En favoritos"
+
+        }
+        guardarlocal("favoritos", favoritos)
+    }else {
+        return
+    }
+
+})
+
+function mostrarCarrito(){
+    if (carrito.length == 0){
+        grillaCarrito.innerHTML = `<p> Carrito vacio </p>` 
+        document.getElementsByClassName("btnFinalizar")[0].disabled = true
+    } else {
+        document.getElementsByClassName("btnFinalizar")[0].disabled = false
+        grillaCarrito.innerHTML= carrito.map(producto => 
+                `  <span><strong>${producto.nombre}</strong></span> <button class="btnRestar" data-id="${producto.id}">-</button> 
+                   <span>${producto.cantidad}</span> <button class="btnSuma" data-id="${producto.id}">+</button> 
+                   <button class="btnEliminar" data-id="${producto.id}">Eliminar </button>
+                   <span>${producto.precio.toLocaleString("es-AR")}</span> 
+                   <span>${(producto.precio*producto.cantidad).toLocaleString("es-AR")}</span> <br>
+                `).join("")
+    }
+}
+
+seccionCarrito.addEventListener ("click", (e)=>{
+     const btnRestar = e.target.closest(".btnRestar")
+     const btnSuma = e.target.closest(".btnSuma")
+     const btnEliminar = e.target.closest(".btnEliminar")
+     const btnFinalizar = e.target.closest (".btnFinalizar")
+     const btnVaciar = e.target.closest (".btnVaciar")
+
+    if  (btnRestar){
+        const id = parseInt(btnRestar.dataset.id)
+        const producto=carrito.find ((p) => p.id == id)
+        producto.cantidad--
+        mostrarCarrito()
+        Total.textContent = calcularTotal().toLocaleString("es-AR")
+        sumaCantidad.textContent = cantidadTotal()
+        guardarlocal("carrito",carrito)
+
+        if (producto.cantidad <= 0) {
+            const elim = carrito.findIndex((i) => i.id == id);
+            carrito.splice(elim, 1);
+            mostrarCarrito ()
+            Total.textContent = calcularTotal()
+            sumaCantidad.textContent = cantidadTotal() 
+            guardarlocal("carrito",carrito)
+            
+            
+        }
+    } else if (btnSuma){
+        const id = parseInt(btnSuma.dataset.id)
+        const producto=carrito.find ((p) => p.id == id)
+        producto.cantidad++
+        mostrarCarrito()
+        Total.textContent = calcularTotal().toLocaleString("es-AR")
+        sumaCantidad.textContent = cantidadTotal()
+        guardarlocal("carrito",carrito)
+
+    } else if (btnEliminar){
+        const id = parseInt(btnEliminar.dataset.id)
+        const elim = carrito.findIndex((i) => i.id == id);
+        carrito.splice(elim, 1);
+        mostrarCarrito ()
+        Total.textContent = calcularTotal()
+        sumaCantidad.textContent = cantidadTotal()
+        guardarlocal("carrito",carrito)
+
+    } else if (btnFinalizar){
+        notificar ("Compra finalizada, vuelva pronto")
+        carrito = []
+        mostrarCarrito()
+        Total.textContent = calcularTotal()
+        sumaCantidad.textContent = cantidadTotal()
+        guardarlocal("carrito",carrito)
+
+
+    } else if (btnVaciar){
+        carrito = []
+        mostrarCarrito()
+        Total.textContent = calcularTotal()
+        sumaCantidad.textContent = cantidadTotal()
+        guardarlocal("carrito",carrito)
+    }
+})
+
+function calcularTotal() {
+  return carrito.reduce((acumulado, item) => acumulado + item.precio * item.cantidad, 0);
+}
+function cantidadTotal() {
+  return carrito.reduce((acumulado, item) => acumulado + item.cantidad, 0);
+}
+carrito.push(...traerlocal("carrito")) 
+console.log(carrito);
+
+mostrarCarrito()
+Total.textContent = calcularTotal().toLocaleString("es-AR")
+sumaCantidad.textContent = cantidadTotal()
+
+const botonOscuro = document.querySelector(".btnOscuro")
+
+if (localStorage.getItem("modoOscuro") === "activo") {
+    document.body.classList.add("oscuro");
+    botonOscuro.textContent = "☀️ Modo claro";
+}
+
+botonOscuro.addEventListener("click", () => {
+
+    document.body.classList.toggle("oscuro");
+
+    if (document.body.classList.contains("oscuro")) {
+        localStorage.setItem("modoOscuro", "activo");
+        botonOscuro.textContent = "☀️ Modo claro";
+    } else {
+        localStorage.setItem("modoOscuro", "inactivo");
+        botonOscuro.textContent = "🌙 Modo oscuro";
+    }
+
+})
+
+function notificar(mensaje) {
+    const aviso = document.createElement("div");
+
+    aviso.classList.add("notificacion");
+    aviso.textContent = mensaje;
+
+    document.body.appendChild(aviso);
+
+    setTimeout(() => {
+        aviso.remove();
+    }, 3000);
+}
+
+function mostrar (e, mostrar) {
+    e.preventDefault()
+    const titulo = document.querySelector (".titulo")
+    if (mostrar == "fa"){
+        titulo.textContent = "Mis Favoritos"
+        grillaProductos.innerHTML= favoritos.map(producto => 
+                `<article class="card" data-id="${producto.id}">
+                    <img src="${producto.imagen}" alt="${producto.nombre}">
+                    <h3>${producto.nombre}</h3>
+                    <p>${producto.descripcion}</p>
+                    <span class="precio">$ ${producto.precio.toLocaleString("es-AR")}</span>
+                    <button class="btn" id="btnComprar" data-id="${producto.id}">Comprar</button>
+                </article>`).join("")
+    } else {
+        titulo.textContent = " Mis Productos"
+        grillaProductos.innerHTML= productos.map(producto => 
+                `<article class="card" data-id="${producto.id}">
+                    <img src="${producto.imagen}" alt="${producto.nombre}">
+                    <h3>${producto.nombre}</h3>
+                    <p>${producto.descripcion}</p>
+                    <span class="precio">$${producto.precio.toLocaleString("es-AR")}</span>
+                    <button class="btn" id="btnComprar" data-id="${producto.id}">Comprar</button>
+                    <button class= "btnFavorito" data-id="${producto.id}"> ${favoritos.some((prod) => prod.id == producto.id)
+                    ? "♥ En favoritos"
+                    : "♡ Agregar a favoritos"}</button>
+                </article>`).join("")
+
+
+    }
+}
+document.getElementById ("fa").addEventListener ("click", e => mostrar(e,"fa"))
+document.getElementById ("pro").addEventListener ("click", e => mostrar(e, ""))
