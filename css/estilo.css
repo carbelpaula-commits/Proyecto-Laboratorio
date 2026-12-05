@@ -69,6 +69,11 @@ nav a:hover {
     margin-bottom: 25px;
     color: #ffe4e1;
 }
+.btnFiltro {
+    margin: 2px;
+   
+
+}
 
 /* Botones */
 .btn {
@@ -149,7 +154,10 @@ nav a:hover {
     font-size: 22px;
     font-weight: bold;
 }
+.categoria {
+    color: #d63384;
 
+}
 .card .btn {
     width: 100%;
 }

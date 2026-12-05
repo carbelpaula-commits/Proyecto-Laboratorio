@@ -8,13 +8,11 @@ function traerlocal (clave){
     let local = JSON.parse(localStorage.getItem (clave)) || []
     return local
 }
-let carrito = [];
-let favoritos = [];
-const grillaProductos = document.querySelector (".contenedor-cards")
-favoritos = traerlocal ("favoritos")
-grillaProductos.innerHTML= productos.map(producto => 
+function pintarProducto (array) {
+    return   array.map(producto => 
                 `<article class="card" data-id="${producto.id}">
                     <img src="${producto.imagen}" alt="${producto.nombre}">
+                    <span class= "categoria"> ${producto.categoria} </span>
                     <h3>${producto.nombre}</h3>
                     <p>${producto.descripcion}</p>
                     <span class="precio">$${producto.precio.toLocaleString("es-AR")}</span>
@@ -24,15 +22,23 @@ grillaProductos.innerHTML= productos.map(producto =>
                     : "♡ Agregar a favoritos"}</button>
                 </article>`).join("")
 
+}
+let carrito = [];
+let favoritos = [];
+const grillaProductos = document.querySelector (".contenedor-cards")
+favoritos = traerlocal ("favoritos")
+grillaProductos.innerHTML= pintarProducto (productos)
 const grillaCarrito = document.querySelector (".productodCarrito")
 const seccionCarrito = document.querySelector (".carrito")
 const main = document.querySelector ( ".main")
 const Total = document.querySelector (".Total")
 const sumaCantidad = document.querySelector (".sumaCantidad")
 
+
 main.addEventListener("click", (e)=>{
     const btnComprar = e.target.closest("#btnComprar")
     const btnFavorito = e.target.closest (".btnFavorito")
+    const btnFiltro = e.target.closest (".btnFiltro")
     if (btnComprar) {
         const id = parseInt(btnComprar.dataset.id) 
         const prodExiste = carrito.find((prod) => prod.id == id);
@@ -70,8 +76,19 @@ main.addEventListener("click", (e)=>{
 
         }
         guardarlocal("favoritos", favoritos)
-    }else {
-        return
+    }else if (btnFiltro) {
+        let filtroProducto = [] ;
+        const categoria = btnFiltro.dataset.categoria
+        if (categoria == "Todos") {
+            filtroProducto = productos;
+        }
+        else {
+            filtroProducto = productos.filter ((prod)=> prod.categoria == categoria)
+        }
+
+        grillaProductos.innerHTML= pintarProducto (filtroProducto) 
+        
+
     }
 
 })
