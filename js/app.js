@@ -39,15 +39,17 @@ main.addEventListener("click", (e)=>{
 
         if (prodExiste) {
             prodExiste.cantidad++;
+            guardarlocal("carrito",carrito)
+
         } else {
             const producto = productos.find((p) => p.id == id);
             carrito.push({ ...producto, cantidad: 1 });
-            guardarlocal("carrito",carrito)
+
         }
         console.log(carrito)
         notificar("Producto agregado al carrito 🛒")
         mostrarCarrito()
-        Total.textContent = calcularTotal()
+        Total.textContent = calcularTotal().toLocaleString("es-AR")
         sumaCantidad.textContent = cantidadTotal()
                 
     }else if (btnFavorito) {
