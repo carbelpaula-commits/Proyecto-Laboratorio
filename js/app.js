@@ -19,7 +19,8 @@ function traerlocal (clave){
     } return local 
 }
 function pintarProducto (array) {
-    return   array.map(producto => 
+    
+            return   array.map(producto => 
                 `<article class="card" data-id="${producto.id}">
                     <img src="${producto.imagen}" alt="${producto.nombre}">
                     <span class= "categoria"> ${producto.categoria} </span>
@@ -30,12 +31,36 @@ function pintarProducto (array) {
                     <button class= "btnFavorito" data-id="${producto.id}"> ${favoritos.some((prod) => prod.id == producto.id)
                     ? "♥ En favoritos"
                     : "♡ Agregar a favoritos"}</button>
-                </article>`).join("")
+                </article>`).join("")             
 
 }
+function filtrarProductos() {
+
+    let productosFiltrados = productos.filter((producto) => {
+
+        const coincideCategoria = categoriaSeleccionada === "Todos" ||
+            producto.categoria === categoriaSeleccionada;
+
+        const coincideNombre = producto.nombre.toLowerCase()
+            .includes(textoBusqueda.toLowerCase());
+
+        return coincideCategoria && coincideNombre;
+    });
+
+    if (productosFiltrados.length === 0) {
+        grillaProductos.innerHTML = "<p>Sin resultados</p>";
+    } else {
+        grillaProductos.innerHTML = pintarProducto(productosFiltrados);
+    }
+}
+
 let carrito = [];
 let favoritos = [];
 const grillaProductos = document.querySelector (".contenedor-cards")
+const buscador = document.querySelector("#buscador");
+let temporizador;
+let categoriaSeleccionada = "Todos";
+let textoBusqueda = "";
 favoritos = traerlocal ("favoritos")
 grillaProductos.innerHTML= pintarProducto (productos)
 const grillaCarrito = document.querySelector (".productodCarrito")
@@ -43,7 +68,19 @@ const seccionCarrito = document.querySelector (".carrito")
 const main = document.querySelector ( ".main")
 const Total = document.querySelector (".Total")
 const sumaCantidad = document.querySelector (".sumaCantidad")
+buscador.addEventListener("input", (e) => {
 
+    clearTimeout(temporizador);
+
+    temporizador = setTimeout(() => {
+
+        textoBusqueda = e.target.value.trim();
+
+        filtrarProductos();
+
+    }, 500);
+
+});
 
 main.addEventListener("click", (e)=>{
     const btnComprar = e.target.closest("#btnComprar")
@@ -88,19 +125,11 @@ main.addEventListener("click", (e)=>{
         }
         guardarlocal("favoritos", favoritos)
     }else if (btnFiltro) {
-        let filtroProducto = [] ;
-        const categoria = btnFiltro.dataset.categoria
-        if (categoria == "Todos") {
-            filtroProducto = productos;
-        }
-        else {
-            filtroProducto = productos.filter ((prod)=> prod.categoria == categoria)
-        }
 
-        grillaProductos.innerHTML= pintarProducto (filtroProducto) 
-        
+    categoriaSeleccionada = btnFiltro.dataset.categoria;
 
-    }
+    filtrarProductos();
+}
 
 })
 
@@ -261,3 +290,4 @@ function mostrar (e, mostrar) {
 }
 document.getElementById ("fa").addEventListener ("click", e => mostrar(e,"fa"))
 document.getElementById ("pro").addEventListener ("click", e => mostrar(e, ""))
+
