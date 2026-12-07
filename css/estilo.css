@@ -455,3 +455,10 @@ background: linear-gradient(135deg, #7b1fa2, #9c4dcc);
 color: white;
 border-color: #ce93d8;
 }
+
+.error {
+    color: red;
+    font-size: 12px;
+    display: block;
+    margin-bottom: 10px;
+}

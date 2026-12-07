@@ -153,7 +153,6 @@ seccionCarrito.addEventListener ("click", (e)=>{
      const btnRestar = e.target.closest(".btnRestar")
      const btnSuma = e.target.closest(".btnSuma")
      const btnEliminar = e.target.closest(".btnEliminar")
-     const btnFinalizar = e.target.closest (".btnFinalizar")
      const btnVaciar = e.target.closest (".btnVaciar")
 
     if  (btnRestar){
@@ -193,16 +192,9 @@ seccionCarrito.addEventListener ("click", (e)=>{
         sumaCantidad.textContent = cantidadTotal()
         guardarlocal("carrito",carrito)
 
-    } else if (btnFinalizar){
-        notificar ("Compra finalizada, vuelva pronto")
-        carrito = []
-        mostrarCarrito()
-        Total.textContent = calcularTotal()
-        sumaCantidad.textContent = cantidadTotal()
-        guardarlocal("carrito",carrito)
+    }
 
-
-    } else if (btnVaciar){
+     else if (btnVaciar){
         carrito = []
         mostrarCarrito()
         Total.textContent = calcularTotal()
@@ -290,4 +282,71 @@ function mostrar (e, mostrar) {
 }
 document.getElementById ("fa").addEventListener ("click", e => mostrar(e,"fa"))
 document.getElementById ("pro").addEventListener ("click", e => mostrar(e, ""))
+
+const formulario = document.querySelector("#formCompra");
+
+formulario.addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    const nombre = document.querySelector("#nombre");
+    const email = document.querySelector("#email");
+    const telefono = document.querySelector("#telefono");
+    const direccion = document.querySelector("#direccion");
+
+    const errores = formulario.querySelectorAll(".error");
+
+    errores.forEach(error => error.textContent = "");
+
+    let valido = true;
+
+    // Validar nombre
+    if (nombre.value.trim() === "") {
+        errores[0].textContent = "Ingrese su nombre";
+        valido = false;
+    }
+
+    // Validar email
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        errores[1].textContent = "Ingrese un email válido";
+        valido = false;
+    }
+
+    // Validar teléfono
+    if (!/^\d{7,15}$/.test(telefono.value.trim())) {
+        errores[2].textContent = "Ingrese un teléfono válido";
+        valido = false;
+    }
+
+    // Validar dirección
+    if (direccion.value.trim() === "") {
+        errores[3].textContent = "Ingrese su dirección";
+        valido = false;
+    }
+
+    if (!valido) {
+        return;
+    }
+
+    if (carrito.length === 0) {
+        notificar("El carrito está vacío");
+        return;
+    }
+
+    // Confirmar compra
+    carrito = [];
+
+    mostrarCarrito();
+
+    Total.textContent = calcularTotal().toLocaleString("es-AR");
+
+    sumaCantidad.textContent = cantidadTotal();
+
+    guardarlocal("carrito", carrito);
+
+    formulario.reset();
+
+    notificar("¡Compra realizada con éxito! 🛍️");
+
+});
 

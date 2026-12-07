@@ -59,8 +59,32 @@
             </div>
             <div> 
                 <p> Total: <span class="Total"> 0 </span></p>
-                <button class= "btnFinalizar" disabled> Finalizar compra </button>
-                <button class="btnVaciar"> Vaciar carrito </button>
+                <form id="formCompra">
+
+                    <h2>Datos para finalizar la compra</h2>
+
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre">
+                    <small class="error"></small>
+
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email">
+                    <small class="error"></small>
+
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono">
+                    <small class="error"></small>
+
+                    <label for="direccion">Dirección</label>
+                    <input type="text" id="direccion">
+                    <small class="error"></small>
+
+                    <button type="submit" class="btnFinalizar">
+                        Confirmar compra
+                    </button>
+                    <button class="btnVaciar"> Vaciar carrito </button>
+                </form>
+                
             </div>
 
         </section>
