@@ -1,12 +1,22 @@
 import { productos } from "./datos.js";
 
 function guardarlocal (clave,valor){
-   localStorage.setItem (clave,JSON.stringify(valor))
+   try {
+        localStorage.setItem (clave,JSON.stringify(valor))  
+   } catch (error) {
+        console.error("No se pudo guardar", error)
+   }
 
 }
 function traerlocal (clave){ 
-    let local = JSON.parse(localStorage.getItem (clave)) || []
-    return local
+    let local = []
+    try {
+        local = JSON.parse(localStorage.getItem (clave)) || []
+    } catch (error) {
+        console.error("Dato no recuperado", error)
+        local = []
+
+    } return local 
 }
 function pintarProducto (array) {
     return   array.map(producto => 
@@ -45,13 +55,14 @@ main.addEventListener("click", (e)=>{
 
         if (prodExiste) {
             prodExiste.cantidad++;
-            guardarlocal("carrito",carrito)
+            
 
         } else {
             const producto = productos.find((p) => p.id == id);
             carrito.push({ ...producto, cantidad: 1 });
 
         }
+        guardarlocal("carrito",carrito)
         console.log(carrito)
         notificar("Producto agregado al carrito 🛒")
         mostrarCarrito()
